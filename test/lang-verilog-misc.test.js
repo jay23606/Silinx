@@ -260,3 +260,11 @@ test('?: with a real operand is real (1 ? -1 : 1.0 assigned to a 64-bit vector i
   // the second: an unsigned ?: ('d0 is unsigned), -1's 1 extended to 64 bits, then negated (5.5.2, #9285)
   assert.deepEqual(r, ['ffffffffffffffff', 'ffffffffffffffff']);
 });
+
+test('$bits of a string literal is 8 bits a character, as a concatenation of literals is (IEEE 1800-2017 5.9, #11209)', () => {
+  const src = vlog(`
+  initial $display("%0d %0d %0d", $bits("ABC"), $bits("A"), $bits({"A", "B"}));`);
+  // no warning: the literal's width is the same as a concatenation's, 8 bits a character
+  assert.deepEqual(diags(src).filter(d => d.severity !== 'error'), []);
+  assert.deepEqual(out(src), ['24 8 16']);
+});

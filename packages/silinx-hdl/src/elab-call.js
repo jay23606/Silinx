@@ -214,7 +214,13 @@ export function bindVlogCall(E, e, expect, loc) {
         }
         return fold(sum);
       }
-      case '$bits': { const t = T(0); return cI(t.kind === 'array' && !t.fields ? t.len * t.elem.w : t.w); }
+      case '$bits': {
+        const t = T(0), a0 = e.args[0];
+        // a string literal is a vector of 8 bits a character, as in an expression (IEEE 1800-2017 5.9, #11209)
+        const isType = a0?.op === 'type' || (a0?.op === 'ref' && E.sc.lookup(a0.name)?.kind === 'type');
+        if (t.kind === 'str' && !isType) { const v = strVec(E, A(0)); if (v.t.kind !== 'str') return cI(v.t.w); }
+        return cI(t.kind === 'array' && !t.fields ? t.len * t.elem.w : t.w);
+      }
       case '$sscanf': return svClasses(ElabError, loc).bindScan(E, e.args, loc);
       // (the run's plusargs, Simulate's Simulation Properties, #9118)
       case '$test$plusargs': case '$value$plusargs': return svClasses(ElabError, loc).bindPlusargs(E, name, e.args, loc);
